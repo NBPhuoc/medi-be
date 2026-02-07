@@ -1,8 +1,10 @@
 import { INestApplication, MiddlewareConsumer, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminModule } from './admin/admin.module';
 import { AppService } from './app.service';
 import { TrackingMiddleware } from './common/middleware/tracking.middleware';
+import { DB } from './config/db.config';
 import { FaqModule } from './faq/faq.module';
 import { FooterModule } from './footer/footer.module';
 import { MediaModule } from './media/media.module';
@@ -17,6 +19,21 @@ import { UploadModule } from './upload/upload.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+    }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        return {
+          type: 'mysql',
+          url: configService.get<string>(DB.URL),
+          entities: [__dirname + '/**/entities/*.{ts,js}'],
+          // autoLoadEntities: true,
+          synchronize: process.env.NODE_ENV === 'development',
+          // subscribers: [
+          //   __dirname + '/database/subscribers/**/*.subscriber{.ts,.js}',
+          // ],
+        };
+      },
     }),
     AdminModule,
     FaqModule,

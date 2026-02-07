@@ -1,8 +1,13 @@
-import { ClassSerializerInterceptor, Logger } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  Logger,
+  ValidationPipe,
+} from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import { extendRequest } from './common/interfaces/custom-query.interface';
 import { setupSwagger } from './common/swagger';
 
 async function bootstrap() {
@@ -10,13 +15,22 @@ async function bootstrap() {
     // logger: ['error', 'warn', 'log', 'debug', 'verbose', 'fatal'],
   });
   const logger = new Logger('Main');
+  app.setGlobalPrefix('api');
+
   app.enableCors();
+  app.useStaticAssets(join(__dirname, '..', 'public'));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: false,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   setupSwagger(app);
 
+  app.use(extendRequest);
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
-
-  app.useStaticAssets(join(__dirname, '..', 'public'));
 
   await app.listen(AppModule.port);
   const baseUrl = AppModule.getBaseUrl(app);

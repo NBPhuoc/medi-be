@@ -1,53 +1,35 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
-  Param,
-  Patch,
   Post,
+  Req,
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { AdminAuthGuard } from 'src/common/guards/admin.guard';
+import type { CustomRequest } from 'src/common/interfaces/custom-query.interface';
 import { AdminService } from './admin.service';
 import { CreateAdminDto } from './dto/create-admin.dto';
-import { UpdateAdminDto } from './dto/update-admin.dto';
+import { SignInDto } from './dto/signin.dto';
 
 @Controller('admin')
 export class AdminController {
-  constructor(
-    private readonly adminService: AdminService,
-    private jwtService: JwtService,
-  ) {}
+  constructor(private readonly adminService: AdminService) {}
 
-  @Post()
-  create(@Body() createAdminDto: CreateAdminDto) {
-    const payload = { userId: 'aa', sub: 'aa' };
-    return {
-      access_token: this.jwtService.sign(payload),
-    };
+  @Post('signup')
+  async create(@Body() dto: CreateAdminDto, @Req() req: CustomRequest) {
+    return await this.adminService.signup(dto);
+  }
+
+  @Post('signin')
+  async signin(@Body() dto: SignInDto, @Req() req: CustomRequest) {
+    return await this.adminService.signin(dto);
   }
 
   @UseGuards(AdminAuthGuard)
   @Get()
   findAll(@Request() req) {
     return { aaa: 'bbb' };
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.adminService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAdminDto: UpdateAdminDto) {
-    return this.adminService.update(+id, updateAdminDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.adminService.remove(+id);
   }
 }

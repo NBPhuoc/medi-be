@@ -1,0 +1,9 @@
+export const DB = {
+  TYPE: 'DB_TYPE',
+  HOST: 'DB_HOST',
+  PORT: 'DB_PORT',
+  USERNAME: 'DB_USERNAME',
+  PASSWORD: 'DB_PASSWORD',
+  NAME: 'DB_NAME',
+  URL: 'DB_URL',
+};

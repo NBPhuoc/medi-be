@@ -1,4 +1,6 @@
+import * as bcrypt from 'bcrypt';
 import {
+  BeforeInsert,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,7 +16,7 @@ export enum AdminRole {
 @Entity({
   name: 'admins',
 })
-export class Admin {
+export class User {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -49,4 +51,12 @@ export class Admin {
     name: 'updated_at',
   })
   updatedAt: Date;
+
+  // @BeforeUpdate()
+  @BeforeInsert()
+  async hashPassword() {
+    if (this.password) {
+      this.password = await bcrypt.hash(this.password, 10);
+    }
+  }
 }

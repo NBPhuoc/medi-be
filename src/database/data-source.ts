@@ -1,4 +1,5 @@
 import { config } from 'dotenv';
+import { DB } from 'src/config/db.config';
 import { DataSource, DataSourceOptions } from 'typeorm';
 
 config({
@@ -6,8 +7,8 @@ config({
 });
 
 export const TypeORMoptions: DataSourceOptions = {
-  type: 'postgres',
-  url: process.env.DB_URL,
+  type: 'mysql',
+  url: DB.URL,
   // host: process.env.DB_HOST,
   // port: Number(process.env.DB_PORT) || 5432,
   // username: process.env.DB_USERNAME,
