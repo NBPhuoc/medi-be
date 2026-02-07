@@ -58,6 +58,7 @@ export function setupSwagger(app: INestApplication): void {
     apiReference({
       title: SWAGGER_API_NAME,
       theme: 'bluePlanet',
+      persistAuth: true,
       content: document,
       showDeveloperTools: 'never',
       documentDownloadType: 'json',

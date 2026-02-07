@@ -65,6 +65,6 @@ export class AppModule {
   }
 
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TrackingMiddleware).forRoutes('*');
+    consumer.apply(TrackingMiddleware).forRoutes('{*splat}');
   }
 }

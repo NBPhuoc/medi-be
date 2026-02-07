@@ -2,6 +2,7 @@ import {
   ClassSerializerInterceptor,
   Logger,
   ValidationPipe,
+  VersioningType,
 } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
@@ -12,10 +13,17 @@ import { setupSwagger } from './common/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    // logger: ['error', 'warn', 'log', 'debug', 'verbose', 'fatal'],
+    // logger: new ConsoleLogger({
+    //   // json: true,
+    //   colors: true,
+    //   timestamp: true,
+    // }),
   });
   const logger = new Logger('Main');
   app.setGlobalPrefix('api');
+  app.enableVersioning({
+    type: VersioningType.URI,
+  });
 
   app.enableCors();
   app.useStaticAssets(join(__dirname, '..', 'public'));
